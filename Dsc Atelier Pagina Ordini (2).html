@@ -1,0 +1,1051 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DSC Atelier — Bestellseite</title>
+  <style>
+    :root {
+      --bg: #0d1218;
+      --surface: rgba(244, 247, 250, 0.92);
+      --surface-2: rgba(231, 238, 244, 0.88);
+      --ink: #10202d;
+      --muted: #506271;
+      --line: rgba(92, 120, 145, 0.22);
+      --line-strong: rgba(74, 110, 145, 0.34);
+      --accent: #0A6DAE;
+      --accent-dark: #0b4f7d;
+      --aqua: #0A6DAE;
+      --emerald: #0F5F4B;
+      --brown: #C8A27A;
+      --copper: #B87333;
+      --sand: #DCC3A1;
+      --navy: #24364f;
+      --rust: #9c5a3a;
+      --stone: #b7b0a7;
+      --tech-cyan: #5fd1ff;
+      --tech-indigo: #5a6bff;
+      --tech-slate: #16222d;
+      --radius-xl: 24px;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --shadow: 0 24px 60px rgba(6, 13, 22, 0.28);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: "Lexend Deca", Helvetica, Arial, sans-serif;
+      background:
+        linear-gradient(rgba(7, 14, 24, 0.78), rgba(7, 14, 24, 0.92)),
+        radial-gradient(circle at 15% 20%, rgba(95,209,255,0.22), transparent 20%),
+        radial-gradient(circle at 82% 18%, rgba(90,107,255,0.20), transparent 22%),
+        radial-gradient(circle at 74% 72%, rgba(15,95,75,0.16), transparent 18%),
+        radial-gradient(circle at 28% 80%, rgba(184,115,51,0.14), transparent 16%),
+        linear-gradient(135deg, #0b1118 0%, #111b25 28%, #142432 52%, #102633 74%, #0c141b 100%);
+      color: var(--ink);
+      background-attachment: fixed;
+      position: relative;
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background:
+        linear-gradient(180deg, rgba(255,255,255,0.02), transparent 18%),
+        linear-gradient(90deg, transparent 0%, rgba(95,209,255,0.05) 48%, transparent 100%),
+        repeating-linear-gradient(90deg, rgba(255,255,255,0.02) 0 1px, transparent 1px 120px),
+        repeating-linear-gradient(180deg, rgba(255,255,255,0.015) 0 1px, transparent 1px 96px);
+      z-index: 0;
+    }
+    h1, h2, h3, h4 {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-weight: 500;
+      letter-spacing: 0.01em;
+    }
+    p { margin: 0; }
+    .page {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 24px;
+      position: relative;
+      z-index: 1;
+    }
+    .shell {
+      background: rgba(245, 248, 252, 0.72);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(95, 209, 255, 0.18);
+      border-radius: 32px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      position: relative;
+    }
+    .shell::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background:
+        linear-gradient(180deg, rgba(255,255,255,0.16), rgba(255,255,255,0.02)),
+        linear-gradient(120deg, rgba(95,209,255,0.10), transparent 26%, transparent 72%, rgba(90,107,255,0.08));
+      opacity: 0.95;
+    }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding: 18px 24px;
+      border-bottom: 1px solid var(--line);
+      background: linear-gradient(90deg, rgba(255,255,255,0.92), rgba(236,244,251,0.86));
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .brand-mark {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      border: 1px solid var(--line-strong);
+      display: grid;
+      place-items: center;
+      color: var(--accent);
+      font-size: 12px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      background: var(--surface);
+    }
+    .brand-meta small, .kicker, .section-note, .mini-label, .help-text {
+      display: block;
+      font-size: 11px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .brand-meta strong {
+      display: block;
+      margin-top: 3px;
+      font-size: 18px;
+      font-weight: 500;
+      color: var(--ink);
+    }
+    .top-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    .btn, .btn-secondary {
+      appearance: none;
+      border-radius: 999px;
+      padding: 11px 16px;
+      border: 1px solid var(--line-strong);
+      font: inherit;
+      cursor: pointer;
+      transition: transform .16s ease, background .16s ease;
+    }
+    .btn {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+    .btn-secondary { background: #fff; color: var(--ink); }
+    .btn:hover, .btn-secondary:hover { transform: translateY(-1px); }
+    .hero {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 22px;
+      padding: 28px 28px 10px;
+    }
+    .hero-panel {
+      background:
+        linear-gradient(180deg, rgba(255,255,255,0.92), rgba(235,242,248,0.84)),
+        linear-gradient(135deg, rgba(95,209,255,0.10), rgba(90,107,255,0.08)),
+        radial-gradient(circle at 88% 20%, rgba(184,115,51,0.10), transparent 18%);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-xl);
+      padding: 28px;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-panel::after {
+      content: "";
+      position: absolute;
+      right: -40px;
+      bottom: -40px;
+      width: 220px;
+      height: 220px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(184,115,51,0.10), rgba(184,115,51,0));
+      pointer-events: none;
+    }
+    .hero h1 {
+      font-size: clamp(2.8rem, 6vw, 5rem);
+      line-height: 0.95;
+      margin: 14px 0 18px;
+      max-width: 10ch;
+    }
+    .hero p {
+      color: var(--muted);
+      line-height: 1.65;
+      max-width: 60ch;
+      font-size: 15px;
+    }
+    .hero-stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 24px;
+    }
+    .stat {
+      background:
+        linear-gradient(180deg, rgba(255,255,255,0.76), rgba(247,241,232,0.86)),
+        linear-gradient(135deg, rgba(10,109,174,0.04), rgba(184,115,51,0.04));
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px;
+    }
+    .stat strong {
+      display: block;
+      margin-top: 8px;
+      font-size: 1.05rem;
+      font-weight: 500;
+    }
+    .order-info { display: grid; gap: 14px; align-content: start; }
+    .info-card {
+      background:
+        linear-gradient(180deg, #fffdf9 0%, #f8f1e7 100%),
+        linear-gradient(135deg, rgba(10,109,174,0.05), rgba(15,95,75,0.04));
+      border: 1px solid var(--line);
+      border-radius: var(--radius-xl);
+      padding: 22px;
+    }
+    .info-card h3 { font-size: 1.5rem; margin-bottom: 12px; }
+    .info-card ul {
+      margin: 0;
+      padding-left: 18px;
+      color: var(--muted);
+      line-height: 1.7;
+      font-size: 14px;
+    }
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(360px, 0.8fr);
+      gap: 22px;
+      padding: 18px 28px 30px;
+    }
+    .main-column { display: grid; gap: 22px; }
+    .section {
+      background:
+        linear-gradient(180deg, rgba(255,255,255,0.95), rgba(240,245,250,0.88)),
+        linear-gradient(135deg, rgba(95,209,255,0.05), rgba(15,95,75,0.04));
+      border: 1px solid var(--line);
+      border-radius: var(--radius-xl);
+      padding: 24px;
+    }
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 18px;
+      align-items: end;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--line);
+    }
+    .section-head h2 { font-size: clamp(1.8rem, 3vw, 2.5rem); }
+    .section-head p {
+      max-width: 56ch;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.6;
+    }
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .product-card {
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 18px;
+      background:
+        linear-gradient(180deg, #fffdf9 0%, #f8f2e9 100%),
+        linear-gradient(135deg, rgba(10,109,174,0.03), rgba(184,115,51,0.04));
+    }
+    .product-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 14px;
+      align-items: flex-start;
+      margin-bottom: 14px;
+    }
+    .product-index {
+      font-size: 11px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+    .product-card h3 { font-size: 1.4rem; margin-bottom: 6px; }
+    .badge {
+      border: 1px solid var(--line-strong);
+      border-radius: 999px;
+      padding: 7px 10px;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--accent-dark);
+      background: #fff;
+      white-space: nowrap;
+    }
+    .product-card table { width: 100%; border-collapse: collapse; }
+    .product-card th, .product-card td {
+      padding: 10px 0;
+      border-bottom: 1px solid var(--line);
+      font-size: 14px;
+      vertical-align: top;
+    }
+    .product-card th { text-align: left; color: var(--muted); font-weight: 500; }
+    .product-card td:last-child, .product-card th:last-child { text-align: right; white-space: nowrap; }
+    .compact-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .compact-card {
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 18px;
+      background:
+        linear-gradient(180deg, rgba(255,255,255,0.96), rgba(248,241,232,0.84)),
+        linear-gradient(135deg, rgba(15,95,75,0.03), rgba(200,162,122,0.04));
+    }
+    .showcase-body h3 {
+      font-size: 1.35rem;
+    }
+    .showcase-body p {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.6;
+    }
+    .showcase-meta {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--accent-dark);
+    }
+
+    .compact-card h3 { font-size: 1.32rem; margin-bottom: 10px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip {
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 8px 10px;
+      background: var(--surface-2);
+      font-size: 12px;
+      color: var(--accent-dark);
+    }
+    .order-column {
+      position: sticky;
+      top: 86px;
+      height: fit-content;
+      display: grid;
+      gap: 18px;
+    }
+    .order-box, .customer-box {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-xl);
+      padding: 22px;
+    }
+    .order-box h2, .customer-box h2 { font-size: 1.9rem; }
+    .order-box p, .customer-box p {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.6;
+      margin-top: 10px;
+    }
+    .customer-form { display: grid; gap: 12px; margin-top: 18px; }
+    .field { display: grid; gap: 7px; }
+    .field label { font-size: 13px; color: var(--ink); }
+    .field input, .field textarea, .variant-select, .variant-format, .variant-color, .qty {
+      width: 100%;
+      border: 1px solid var(--line-strong);
+      border-radius: 12px;
+      background: #fff;
+      color: var(--ink);
+      padding: 11px 12px;
+      font: inherit;
+      outline: none;
+    }
+    .field textarea { min-height: 88px; resize: vertical; }
+    .order-lines {
+      display: grid;
+      gap: 12px;
+      margin-top: 18px;
+      max-height: 640px;
+      overflow: auto;
+      padding-right: 4px;
+    }
+    .line {
+      display: grid;
+      gap: 10px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px;
+      background: var(--surface-2);
+    }
+    .line-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: start;
+    }
+    .line h4 { font-size: 0.98rem; margin-bottom: 4px; }
+    .line small { color: var(--muted); font-size: 12px; display: block; }
+    .line-controls {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 10px;
+      align-items: end;
+    }
+    .line-controls.compact {
+      grid-template-columns: minmax(0, 1.7fr) 90px 90px;
+    }
+    .control-group { display: grid; gap: 6px; }
+    .sku-code {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 6px;
+      padding: 4px 8px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #fff;
+      color: var(--accent-dark);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .control-group label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--muted);
+    }
+    .qty { text-align: center; }
+    .line-total {
+      min-height: 46px;
+      display: grid;
+      place-items: center end;
+      color: var(--accent-dark);
+      font-weight: 500;
+      font-size: 14px;
+      padding: 0 4px;
+    }
+    .totals {
+      display: grid;
+      gap: 10px;
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid var(--line);
+    }
+    .total-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .total-row strong { color: var(--ink); font-size: 1rem; font-weight: 500; }
+    .total-row.final { color: var(--ink); padding-top: 10px; border-top: 1px solid var(--line); }
+    .total-row.final strong { font-size: 1.5rem; color: var(--accent-dark); }
+    .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
+    .actions .btn, .actions .btn-secondary { flex: 1 1 180px; }
+    .shopify-status {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,0.9);
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+    .shopify-status strong {
+      color: var(--ink);
+      display: block;
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
+    .notice {
+      margin-top: 16px;
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: #fff;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+    .export-box {
+      position: absolute;
+      left: -9999px;
+      top: -9999px;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .footer {
+      padding: 0 28px 28px;
+      color: var(--muted);
+      font-size: 13px;
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    @media (max-width: 1160px) {
+      .layout { grid-template-columns: 1fr; }
+      .order-column { position: static; }
+    }
+    @media (max-width: 920px) {
+      .hero, .product-grid, .compact-grid, .hero-stats { grid-template-columns: 1fr; }
+      .showcase-card.active { grid-template-columns: 1fr; }
+      .section-head { display: block; }
+      .section-head p { margin-top: 10px; }
+      .line-controls,
+      .line-controls.compact { grid-template-columns: 1fr; }
+      .line-total { place-items: center start; }
+    }
+    @media (max-width: 640px) {
+      .page { padding: 10px; }
+      .topbar, .hero, .layout, .footer { padding-left: 16px; padding-right: 16px; }
+      .hero { padding-top: 18px; }
+      .topbar { align-items: flex-start; }
+      .top-actions { width: 100%; }
+      .btn, .btn-secondary { flex: 1 1 auto; text-align: center; }
+    }
+    @media print {
+      body { background: white; }
+      .shell, .section, .order-box, .customer-box, .hero-panel, .info-card, .product-card, .compact-card, .stat, .line {
+        box-shadow: none;
+        background: white;
+      }
+      .top-actions, .actions { display: none !important; }
+      .layout { grid-template-columns: 1fr; }
+      .order-column { position: static; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <section class="shell">
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-mark">DSC</div>
+          <div class="brand-meta">
+            <small>Bestellformular</small>
+            <strong>DSC Atelier — Produktbestellung</strong>
+          </div>
+        </div>
+        <div class="top-actions">
+          <button class="btn-secondary" type="button" onclick="window.print()">Drucken / PDF</button>
+          <button class="btn" type="button" onclick="document.getElementById('bestellung').scrollIntoView({behavior:'smooth'})">Zur Bestellung</button>
+        </div>
+      </header>
+
+      <section class="hero">
+        <div class="hero-panel">
+          <span class="kicker">Kommerzielle Bestellseite</span>
+          <h1>Alle Produkte zentral bestellen</h1>
+          <p>Diese Seite ist als klare Bestellseite auf Deutsch aufgebaut. Sie bündelt das Sortiment, zeigt die Preisstruktur je Kategorie und enthält rechts ein vollständiges Bestellformular mit auswählbaren Varianten, Mengenfeldern und automatischer Summierung.</p>
+          <div class="hero-stats">
+            <div class="stat">
+              <span class="mini-label">Kategorien</span>
+              <strong>6 Produktbereiche</strong>
+            </div>
+            <div class="stat">
+              <span class="mini-label">Varianten</span>
+              <strong>Direkt auswählbar</strong>
+            </div>
+            <div class="stat">
+              <span class="mini-label">Währung</span>
+              <strong>Euro (€)</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="order-info">
+          <div class="info-card">
+            <h3>Bestellhinweise</h3>
+            <ul>
+              <li>Alle Preise sind Richtpreise in Euro.</li>
+              <li>Varianten werden direkt im Bestellformular gewählt.</li>
+              <li>Poster werden als Druckformate und Größen geführt, nicht als kleine thematische Untergruppen.</li>
+              <li>Die Zusammenfassung kann kopiert oder als PDF gedruckt werden.</li>
+            </ul>
+          </div>
+          <div class="info-card">
+            <h3>Verfügbare Bereiche</h3>
+            <ul>
+              <li>Poster</li>
+              <li>Art Cards / Postkarten</li>
+              <li>Papierwaren</li>
+              <li>Bekleidung</li>
+              <li>Accessoires</li>
+              <li>Sonderartikel</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="layout">
+        <div class="main-column">
+          <article class="section">
+            <div class="section-head">
+              <div>
+                <span class="section-note">Preisübersicht</span>
+                <h2>Sortiment und Preise</h2>
+              </div>
+              <p>Die Preisübersicht ist nach Produktkategorien gegliedert und dient als Grundlage für die Bestellung rechts auf der Seite.</p>
+            </div>
+
+            <div class="product-grid">
+              <article class="product-card">
+                <div class="product-top"><div><div class="product-index">01</div><h3>Poster</h3></div><span class="badge">Druckformate</span></div>
+                <table><thead><tr><th>Artikel</th><th>Preis</th></tr></thead><tbody>
+                  <tr><td>Small Print</td><td>€15</td></tr>
+                  <tr><td>Entry Poster</td><td>€20–25</td></tr>
+                  <tr><td>30 × 40 cm</td><td>€29–39</td></tr>
+                  <tr><td>50 × 70 cm</td><td>€49–75</td></tr>
+                  <tr><td>70 × 100 cm</td><td>€89–130</td></tr>
+                </tbody></table>
+              </article>
+
+              <article class="product-card">
+                <div class="product-top"><div><div class="product-index">02</div><h3>Art Cards / Postkarten</h3></div><span class="badge">Sets</span></div>
+                <table><thead><tr><th>Artikel</th><th>Preis</th></tr></thead><tbody>
+                  <tr><td>Einzelkarte</td><td>€4–7</td></tr>
+                  <tr><td>Set mit 6</td><td>€12–18</td></tr>
+                  <tr><td>Set mit 8</td><td>€16–24</td></tr>
+                  <tr><td>Set mit 12</td><td>€22–32</td></tr>
+                </tbody></table>
+              </article>
+
+              <article class="product-card">
+                <div class="product-top"><div><div class="product-index">03</div><h3>Papierwaren</h3></div><span class="badge">Stationery</span></div>
+                <table><thead><tr><th>Artikel</th><th>Preis</th></tr></thead><tbody>
+                  <tr><td>Notebook</td><td>€12–18</td></tr>
+                  <tr><td>Premium Notebook</td><td>€20–30</td></tr>
+                  <tr><td>Workbook</td><td>€18–28</td></tr>
+                  <tr><td>Lesezeichen-Set</td><td>€8–14</td></tr>
+                  <tr><td>Envelope / Archive Set</td><td>€12–20</td></tr>
+                </tbody></table>
+              </article>
+
+              <article class="product-card">
+                <div class="product-top"><div><div class="product-index">04</div><h3>Bekleidung</h3></div><span class="badge">Apparel</span></div>
+                <table><thead><tr><th>Artikel</th><th>Preis</th></tr></thead><tbody>
+                  <tr><td>Basic T-Shirt</td><td>€29</td></tr>
+                  <tr><td>Graphic T-Shirt</td><td>€36–42</td></tr>
+                  <tr><td>Limited T-Shirt</td><td>€48–58</td></tr>
+                  <tr><td>Tote Bag</td><td>€22–28</td></tr>
+                  <tr><td>Premium Tote</td><td>€32–42</td></tr>
+                  <tr><td>Cap</td><td>€22–32</td></tr>
+                  <tr><td>Schal</td><td>€32–52</td></tr>
+                </tbody></table>
+              </article>
+
+              <article class="product-card">
+                <div class="product-top"><div><div class="product-index">05</div><h3>Accessoires</h3></div><span class="badge">Kleinwaren</span></div>
+                <table><thead><tr><th>Artikel</th><th>Preis</th></tr></thead><tbody>
+                  <tr><td>Patch</td><td>€6–12</td></tr>
+                  <tr><td>Emaille-Pin</td><td>€8–14</td></tr>
+                  <tr><td>Badge</td><td>€8–16</td></tr>
+                  <tr><td>Schlüsselanhänger</td><td>€12–20</td></tr>
+                  <tr><td>Collector Tag</td><td>€10–18</td></tr>
+                  <tr><td>Pouch</td><td>€18–30</td></tr>
+                </tbody></table>
+              </article>
+
+              <article class="product-card">
+                <div class="product-top"><div><div class="product-index">06</div><h3>Sonderartikel</h3></div><span class="badge">Special Items</span></div>
+                <table><thead><tr><th>Artikel</th><th>Preis</th></tr></thead><tbody>
+                  <tr><td>Limited Art Print</td><td>€70–110</td></tr>
+                  <tr><td>Signed Print</td><td>€90–150</td></tr>
+                  <tr><td>Framed Collector Print</td><td>€140–240</td></tr>
+                  <tr><td>Collector Box</td><td>€38–75</td></tr>
+                </tbody></table>
+              </article>
+            </div>
+          </article>
+
+
+
+          <article class="section">
+            <div class="section-head">
+              <div>
+                <span class="section-note">Kollektion</span>
+                <h2>Kollektion</h2>
+              </div>
+              <p>Diese Übersicht zeigt die Struktur der Kollektion innerhalb der Bestellseite.</p>
+            </div>
+
+            <div class="compact-grid">
+              <article class="compact-card">
+                <h3>Basic T-Shirts</h3>
+                <div class="chips"><span class="chip">Curve Trace</span><span class="chip">Horizon Mark</span><span class="chip">Route Line</span><span class="chip">Terrain Wave</span></div>
+              </article>
+              <article class="compact-card">
+                <h3>Graphic T-Shirts</h3>
+                <div class="chips"><span class="chip">Topograph</span><span class="chip">Gridline</span><span class="chip">Nocturne</span><span class="chip">Terrain</span><span class="chip">Urban Trace</span><span class="chip">Threshold</span></div>
+              </article>
+              <article class="compact-card">
+                <h3>Limited Edition T-Shirts</h3>
+                <div class="chips"><span class="chip">Night Section</span><span class="chip">Archive Line</span><span class="chip">Vantage</span><span class="chip">Elevation</span></div>
+              </article>
+              <article class="compact-card">
+                <h3>30 Poster DSC & Formate</h3>
+                <div class="chips"><span class="chip">Northern Stillness</span><span class="chip">Sea Fog</span><span class="chip">Cliff Line</span><span class="chip">Quiet Shore</span><span class="chip">Remote House</span></div>
+                <div class="chips" style="margin-top:10px;"><span class="chip">Forest Mist</span><span class="chip">Dark Inlet</span><span class="chip">Stone Coast</span><span class="chip">Silent Road</span><span class="chip">Grey Horizon</span></div>
+                <div class="chips" style="margin-top:10px;"><span class="chip">Harbor Wind</span><span class="chip">Cold Passage</span><span class="chip">Still Water</span><span class="chip">Fjord Echo</span><span class="chip">Low Tide</span></div>
+                <div class="chips" style="margin-top:10px;"><span class="chip">North Shelter</span><span class="chip">Coast Marker</span><span class="chip">Distant Ridge</span><span class="chip">Soft Rain</span><span class="chip">Last Light</span></div>
+                <div class="chips" style="margin-top:10px;"><span class="chip">Meridian Line</span><span class="chip">Quiet Axis</span><span class="chip">Signal Form</span><span class="chip">Urban Latitude</span><span class="chip">Archive Route</span></div>
+                <div class="chips" style="margin-top:10px;"><span class="chip">Coordinates I</span><span class="chip">Coordinates II</span><span class="chip">Horizon Script</span><span class="chip">Echo Map</span><span class="chip">Static Flow</span></div>
+                <div class="chips" style="margin-top:10px;"><span class="chip">Small Print</span><span class="chip">Entry Poster</span><span class="chip">30 × 40 cm</span><span class="chip">50 × 70 cm</span><span class="chip">70 × 100 cm</span></div>
+              </article>
+            </div>
+          </article>
+        </div>
+
+        <aside class="order-column" id="bestellung">
+          <section class="customer-box">
+            <span class="section-note">Kundendaten</span>
+            <h2>Bestelldaten</h2>
+            <p>Kontaktdaten und Hinweise können direkt auf der Seite ergänzt werden.</p>
+            <div class="customer-form">
+              <div class="field"><label for="kunde">Kunde / Firma</label><input id="kunde" type="text" placeholder="Name oder Firmenname" /></div>
+              <div class="field"><label for="email">E-Mail</label><input id="email" type="email" placeholder="name@beispiel.de" /></div>
+              <div class="field"><label for="telefon">Telefon</label><input id="telefon" type="text" placeholder="+49 ..." /></div>
+              <div class="field"><label for="notiz">Bestellnotiz</label><textarea id="notiz" placeholder="Zusätzliche Hinweise zur Bestellung"></textarea></div>
+            </div>
+          </section>
+
+          <section class="order-box">
+            <span class="section-note">Varianten auswählen</span>
+            <h2>Bestellung</h2>
+            <p>Jede Produktzeile enthält jetzt eine echte Variantenauswahl. Preis und Zusammenfassung passen sich direkt an.</p>
+
+            <div class="order-lines">
+              <div class="line"><div class="line-head"><div><h4>Poster</h4><small>Postername, Format und Farbe wählen</small><span class="sku-code">SKU dynamisch</span></div></div><div class="line-controls"><div class="control-group"><label>Poster</label><select class="variant-select poster-type"><option value="0" data-label="Northern Stillness" data-sku="PST-NS">Northern Stillness</option><option value="0" data-label="Sea Fog" data-sku="PST-SF">Sea Fog</option><option value="0" data-label="Cliff Line" data-sku="PST-CL">Cliff Line</option><option value="0" data-label="Quiet Shore" data-sku="PST-QS">Quiet Shore</option><option value="0" data-label="Remote House" data-sku="PST-RH">Remote House</option><option value="0" data-label="Forest Mist" data-sku="PST-FM">Forest Mist</option><option value="0" data-label="Dark Inlet" data-sku="PST-DI">Dark Inlet</option><option value="0" data-label="Stone Coast" data-sku="PST-SC">Stone Coast</option><option value="0" data-label="Silent Road" data-sku="PST-SR">Silent Road</option><option value="0" data-label="Grey Horizon" data-sku="PST-GH">Grey Horizon</option><option value="0" data-label="Harbor Wind" data-sku="PST-HW">Harbor Wind</option><option value="0" data-label="Cold Passage" data-sku="PST-CP">Cold Passage</option><option value="0" data-label="Still Water" data-sku="PST-SW">Still Water</option><option value="0" data-label="Fjord Echo" data-sku="PST-FE">Fjord Echo</option><option value="0" data-label="Low Tide" data-sku="PST-LT">Low Tide</option><option value="0" data-label="North Shelter" data-sku="PST-NSh">North Shelter</option><option value="0" data-label="Coast Marker" data-sku="PST-CM">Coast Marker</option><option value="0" data-label="Distant Ridge" data-sku="PST-DR">Distant Ridge</option><option value="0" data-label="Soft Rain" data-sku="PST-SR2">Soft Rain</option><option value="0" data-label="Last Light" data-sku="PST-LL">Last Light</option><option value="0" data-label="Meridian Line" data-sku="PST-ML">Meridian Line</option><option value="0" data-label="Quiet Axis" data-sku="PST-QA">Quiet Axis</option><option value="0" data-label="Signal Form" data-sku="PST-SFo">Signal Form</option><option value="0" data-label="Urban Latitude" data-sku="PST-UL">Urban Latitude</option><option value="0" data-label="Archive Route" data-sku="PST-AR">Archive Route</option><option value="0" data-label="Coordinates I" data-sku="PST-C1">Coordinates I</option><option value="0" data-label="Coordinates II" data-sku="PST-C2">Coordinates II</option><option value="0" data-label="Horizon Script" data-sku="PST-HS">Horizon Script</option><option value="0" data-label="Echo Map" data-sku="PST-EM">Echo Map</option><option value="0" data-label="Static Flow" data-sku="PST-SFl">Static Flow</option></select></div><div class="control-group"><label>Format</label><select class="variant-format poster-format"><option value="15">Small Print · €15</option><option value="20">Entry Poster · €20</option><option value="29">30 × 40 cm · €29</option><option value="49">50 × 70 cm · €49</option><option value="89">70 × 100 cm · €89</option></select></div><div class="control-group"><label>Farbe</label><select class="variant-color"><option value="Warm Ivory">Warm Ivory</option><option value="Deep Navy">Deep Navy</option><option value="Stone Grey">Stone Grey</option><option value="Nordic Copper">Nordic Copper</option></select></div><div class="control-group"><label>Menge</label><input type="number" min="0" value="0" class="qty" /></div><div class="control-group"><label>Summe</label><div class="line-total">€0,00</div></div></div></div>
+
+              <div class="line"><div class="line-head"><div><h4>Art Cards / Postkarten</h4><small>Karte, Farbe und Menge wählen</small><span class="sku-code">SKU dynamisch</span></div></div><div class="line-controls"><div class="control-group"><label>Karte</label><select class="variant-select"><option value="4" data-label="Art Card · Line Study" data-sku="CRD-LS">Line Study · €4</option><option value="4" data-label="Art Card · Signal Trace" data-sku="CRD-ST">Signal Trace · €4</option><option value="4" data-label="Art Card · Quiet Marker" data-sku="CRD-QM">Quiet Marker · €4</option><option value="4" data-label="Art Card · Coast Note" data-sku="CRD-CN">Coast Note · €4</option><option value="4" data-label="Art Card · Threshold Card" data-sku="CRD-TC">Threshold Card · €4</option><option value="4" data-label="Art Card · Grid Fragment" data-sku="CRD-GF">Grid Fragment · €4</option><option value="4" data-label="Art Card · Silent Window" data-sku="CRD-SW">Silent Window · €4</option><option value="4" data-label="Art Card · Archive Symbol" data-sku="CRD-AS">Archive Symbol · €4</option><option value="4" data-label="Art Card · Route Detail" data-sku="CRD-RD">Route Detail · €4</option><option value="4" data-label="Art Card · Night Frame" data-sku="CRD-NF">Night Frame · €4</option><option value="12" data-label="Art Cards · Set mit 6" data-sku="CRD-SET6">Set mit 6 · €12</option><option value="16" data-label="Art Cards · Set mit 8" data-sku="CRD-SET8">Set mit 8 · €16</option><option value="22" data-label="Art Cards · Set mit 12" data-sku="CRD-SET12">Set mit 12 · €22</option></select></div><div class="control-group"><label>Farbe</label><select class="variant-color"><option value="Ivory">Ivory</option><option value="Deep Navy">Deep Navy</option><option value="Copper">Copper</option><option value="Dark Green">Dark Green</option></select></div><div class="control-group"><label>Menge</label><input type="number" min="0" value="0" class="qty" /></div><div class="control-group"><label>Summe</label><div class="line-total">€0,00</div></div></div></div>
+
+              <div class="line"><div class="line-head"><div><h4>Notebook</h4><small>Ausführung und Farbe wählen</small><span class="sku-code">SKU dynamisch</span></div></div><div class="line-controls"><div class="control-group"><label>Variante</label><select class="variant-select"><option value="12" data-label="Notebook · Standard" data-sku="NTB-STD">Standard · €12</option><option value="20" data-label="Notebook · Premium" data-sku="NTB-PRM">Premium · €20</option></select></div><div class="control-group"><label>Farbe</label><select class="variant-color"><option value="Deep Navy">Deep Navy</option><option value="Warm Ivory">Warm Ivory</option><option value="Rust">Rust</option><option value="Charcoal">Charcoal</option></select></div><div class="control-group"><label>Menge</label><input type="number" min="0" value="0" class="qty" /></div><div class="control-group"><label>Summe</label><div class="line-total">€0,00</div></div></div></div>
+
+              <div class="line"><div class="line-head"><div><h4>Workbook</h4><small>Produktvariante und Farbe wählen</small><span class="sku-code">SKU dynamisch</span></div></div><div class="line-controls"><div class="control-group"><label>Variante</label><select class="variant-select"><option value="18" data-label="Workbook · Standard" data-sku="WBK-STD">Standard · €18</option><option value="12" data-label="Archive Set" data-sku="ARC-SET">Envelope / Archive Set · €12</option><option value="8" data-label="Lesezeichen-Set" data-sku="BKM-SET">Lesezeichen-Set · €8</option></select></div><div class="control-group"><label>Farbe</label><select class="variant-color"><option value="Deep Navy">Deep Navy</option><option value="Sand">Sand</option><option value="Copper">Copper</option><option value="Stone Grey">Stone Grey</option></select></div><div class="control-group"><label>Menge</label><input type="number" min="0" value="0" class="qty" /></div><div class="control-group"><label>Summe</label><div class="line-total">€0,00</div></div></div></div>
+
+              <div class="line"><div class="line-head"><div><h4>Basic T-Shirt</h4><small>Modell, Farbe und Größe wählen</small><span class="sku-code">SKU dynamisch</span></div></div><div class="line-controls"><div class="control-group"><label>Modell</label><select class="variant-select"><option value="29" data-label="Basic T-Shirt · Curve Trace" data-sku="TS-BSC-CT">Curve Trace · €29</option><option value="29" data-label="Basic T-Shirt · Horizon Mark" data-sku="TS-BSC-HM">Horizon Mark · €29</option><option value="29" data-label="Basic T-Shirt · Route Line" data-sku="TS-BSC-RL">Route Line · €29</option><option value="29" data-label="Basic T-Shirt · Terrain Wave" data-sku="TS-BSC-TW">Terrain Wave · €29</option></select></div><div class="control-group"><label>Farbe</label><select class="variant-color"><option value="Warm Ivory">Warm Ivory</option><option value="Deep Navy">Deep Navy</option><option value="Charcoal">Charcoal</option><option value="Forest Green">Forest Green</option></select></div><div class="control-group"><label>Größe</label><select class="variant-size"><option value="S">S</option><option value="M" selected>M</option><option value="L">L</option><option value="XL">XL</option></select></div><div class="control-group"><label>Menge</label><input type="number" min="0" value="0" class="qty" /></div><div class="control-group"><label>Summe</label><div class="line-total">€0,00</div></div></div></div>
+
+              <div class="line"><div class="line-head"><div><h4>Graphic T-Shirt</h4><small>Motiv, Farbe und Größe wählen</small><span class="sku-code">SKU dynamisch</span></div></div><div class="line-controls"><div class="control-group"><label>Motiv</label><select class="variant-select"><option value="36" data-label="Graphic T-Shirt · Topograph" data-sku="TS-GR-TP">Topograph · €36</option><option value="36" data-label="Graphic T-Shirt · Gridline" data-sku="TS-GR-GL">Gridline · €36</option><option value="36" data-label="Graphic T-Shirt · Nocturne" data-sku="TS-GR-NO">Nocturne · €36</option><option value="36" data-label="Graphic T-Shirt · Terrain" data-sku="TS-GR-TE">Terrain · €36</option><option value="36" data-label="Graphic T-Shirt · Urban Trace" data-sku="TS-GR-UT">Urban Trace · €36</option><option value="36" data-label="Graphic T-Shirt · Threshold" data-sku="TS-GR-TH">Threshold · €36</option></select></div><div class="control-group"><label>Farbe</label><select class="variant-color"><option value="Charcoal">Charcoal</option><option value="Warm Ivory">Warm Ivory</option><option value="Deep Navy">Deep Navy</option><option value="Stone Grey">Stone Grey</option><option value="Rust">Rust</option><option value="Black">Black</option></select></div><div class="control-group"><label>Größe</label><select class="variant-size"><option value="S">S</option><option value="M" selected>M</option><option value="L">L</option><option value="XL">XL</option></select></div><div class="control-group"><label>Menge</label><input type="number" min="0" value="0" class="qty" /></div><div class="control-group"><label>Summe</label><div class="line-total">€0,00</div></div></div></div>
+
+              <div class="line"><div class="line-head"><div><h4>Limited T-Shirt</h4><small>Edition, Farbe und Größe wählen</small><span class="sku-code">SKU dynamisch</span></div></div><div class="line-controls"><div class="control-group"><label>Edition</label><select class="variant-select"><option value="48" data-label="Limited T-Shirt · Night Section" data-sku="TS-LM-NS">Night Section · €48</option><option value="48" data-label="Limited T-Shirt · Archive Line" data-sku="TS-LM-AR">Archive Line · €48</option><option value="48" data-label="Limited T-Shirt · Vantage" data-sku="TS-LM-VA">Vantage · €48</option><option value="48" data-label="Limited T-Shirt · Elevation" data-sku="TS-LM-EL">Elevation · €48</option></select></div><div class="control-group"><label>Farbe</label><select class="variant-color"><option value="Black">Black</option><option value="Warm Ivory">Warm Ivory</option><option value="Deep Navy">Deep Navy</option><option value="Dark Brown">Dark Brown</option></select></div><div class="control-group"><label>Größe</label><select class="variant-size"><option value="S">S</option><option value="M" selected>M</option><option value="L">L</option><option value="XL">XL</option></select></div><div class="control-group"><label>Menge</label><input type="number" min="0" value="0" class="qty" /></div><div class="control-group"><label>Summe</label><div class="line-total">€0,00</div></div></div></div>
+
+              <div class="line"><div class="line-head"><div><h4>Taschen</h4><small>Modell und Farbe wählen</small><span class="sku-code">SKU dynamisch</span></div></div><div class="line-controls compact"><div class="control-group"><label>Variante</label><select class="variant-select"><option value="22" data-label="Tote Bag · Standard" data-sku="BAG-TT-STD">Tote Bag · Standard · €22</option><option value="32" data-label="Premium Tote · Premium" data-sku="BAG-TT-PRM">Premium Tote · Premium · €32</option></select></div><div class="control-group"><label>Farbe</label><select class="variant-color"><option value="Natural">Natural</option><option value="Deep Navy">Deep Navy</option><option value="Dark Brown">Dark Brown</option></select></div><div class="control-group"><label>Menge</label><input type="number" min="0" value="0" class="qty" /></div><div class="control-group"><label>Summe</label><div class="line-total">€0,00</div></div></div></div>
+
+              <div class="line"><div class="line-head"><div><h4>Keyrings</h4><small>Portachiavi DSC</small><span class="sku-code">SKU dinamico</span></div></div><div class="line-controls"><div class="control-group"><label>Variante</label><select class="variant-select"><option value="12" data-label="Keyring Brass — Portachiavi in ottone, finitura satinata" data-sku="KR-BRASS">Keyring Brass</option><option value="12" data-label="Keyring Enamel — Portachiavi smaltato, colori premium" data-sku="KR-ENAMEL">Keyring Enamel</option><option value="12" data-label="Keyring Steel — Acciaio resistente, design minimal" data-sku="KR-STEEL">Keyring Steel</option></select></div><div class="control-group"><label>Colore</label><select class="variant-color"><option value="Brass">Brass</option><option value="Enamel">Enamel</option><option value="Steel">Steel</option></select></div><div class="control-group"><label>Quantità</label><input type="number" min="0" value="0" class="qty" /></div><div class="control-group"><label>Totale</label><div class="line-total">€0,00</div></div></div></div>
+
+              <div class="line"><div class="line-head"><div><h4>Badges</h4><small>Badge e pins DSC</small><span class="sku-code">SKU dinamico</span></div></div><div class="line-controls"><div class="control-group"><label>Variante</label><select class="variant-select"><option value="8" data-label="Badge Enamel — Smalto lucido, grafica DSC" data-sku="BD-ENAMEL">Badge Enamel</option><option value="8" data-label="Badge Brass — Ottone inciso, stile premium" data-sku="BD-BRASS">Badge Brass</option><option value="8" data-label="Badge Steel — Acciaio satinato, ultra-durabile" data-sku="BD-STEEL">Badge Steel</option></select></div><div class="control-group"><label>Colore</label><select class="variant-color"><option value="Gold">Gold</option><option value="Copper">Copper</option><option value="Steel">Steel</option></select></div><div class="control-group"><label>Quantità</label><input type="number" min="0" value="0" class="qty" /></div><div class="control-group"><label>Totale</label><div class="line-total">€0,00</div></div></div></div>
+
+              <div class="line"><div class="line-head"><div><h4>Caps</h4><small>Caps della collezione</small><span class="sku-code">SKU dinamico</span></div></div><div class="line-controls"><div class="control-group"><label>Variante</label><select class="variant-select"><option value="22" data-label="Cap Twill — Cotone twill, ricamo frontale" data-sku="CAP-TWILL">Cap Twill</option><option value="22" data-label="Cap Embroidered — Ricamo ad alta densità, struttura rigida" data-sku="CAP-EMB">Cap Embroidered</option></select></div><div class="control-group"><label>Colore</label><select class="variant-color"><option value="Sand">Sand</option><option value="Navy">Navy</option><option value="Forest">Forest</option></select></div><div class="control-group"><label>Quantità</label><input type="number" min="0" value="0" class="qty" /></div><div class="control-group"><label>Totale</label><div class="line-total">€0,00</div></div></div></div>
+
+              <div class="line"><div class="line-head"><div><h4>Scarves</h4><small>Sciarpe morbide e premium</small><span class="sku-code">SKU dinamico</span></div></div><div class="line-controls"><div class="control-group"><label>Variante</label><select class="variant-select"><option value="32" data-label="Scarf Woven — Tessuto intrecciato, morbido" data-sku="SCF-WOVEN">Scarf Woven</option><option value="32" data-label="Scarf Soft Touch — Finitura soft-touch, leggero" data-sku="SCF-SOFT">Scarf Soft Touch</option></select></div><div class="control-group"><label>Colore</label><select class="variant-color"><option value="Stone Grey">Stone Grey</option><option value="Deep Navy">Deep Navy</option><option value="Warm Sand">Warm Sand</option></select></div><div class="control-group"><label>Quantità</label><input type="number" min="0" value="0" class="qty" /></div><div class="control-group"><label>Totale</label><div class="line-total">€0,00</div></div></div></div>
+
+              <div class="line"><div class="line-head"><div><h4>Pouches</h4><small>Pochette e tessuti tecnici</small><span class="sku-code">SKU dinamico</span></div></div><div class="line-controls"><div class="control-group"><label>Variante</label><select class="variant-select"><option value="18" data-label="Pouch Canvas — Canvas testurizzato, zip rinforzata" data-sku="PCH-CANVAS">Pouch Canvas</option><option value="18" data-label="Pouch Durable — Tessuto tecnico, alta resistenza" data-sku="PCH-DUR">Pouch Durable</option></select></div><div class="control-group"><label>Colore</label><select class="variant-color"><option value="Deep Navy">Deep Navy</option><option value="Dark Green">Dark Green</option><option value="Sand">Sand</option></select></div><div class="control-group"><label>Quantità</label><input type="number" min="0" value="0" class="qty" /></div><div class="control-group"><label>Totale</label><div class="line-total">€0,00</div></div></div></div>
+
+              <div class="line"><div class="line-head"><div><h4>Necklaces</h4><small>Collane DSC</small><span class="sku-code">SKU dinamico</span></div></div><div class="line-controls"><div class="control-group"><label>Variante</label><select class="variant-select"><option value="22" data-label="Necklace Brass — Ottone lucidato, pendente DSC" data-sku="NCK-BRASS">Necklace Brass</option><option value="22" data-label="Necklace Steel — Acciaio, taglio di precisione" data-sku="NCK-STEEL">Necklace Steel</option><option value="22" data-label="Necklace Enamel — Smalto colorato, finitura premium" data-sku="NCK-ENAMEL">Necklace Enamel</option></select></div><div class="control-group"><label>Colore</label><select class="variant-color"><option value="Brass">Brass</option><option value="Steel">Steel</option><option value="Enamel">Enamel</option></select></div><div class="control-group"><label>Quantità</label><input type="number" min="0" value="0" class="qty" /></div><div class="control-group"><label>Totale</label><div class="line-total">€0,00</div></div></div></div>
+
+              <div class="line"><div class="line-head"><div><h4>Rings</h4><small>Anelli essenziali</small><span class="sku-code">SKU dinamico</span></div></div><div class="line-controls"><div class="control-group"><label>Variante</label><select class="variant-select"><option value="20" data-label="Ring Brass — Ottone satinato, design essenziale" data-sku="RNG-BRASS">Ring Brass</option><option value="20" data-label="Ring Steel — Acciaio, finitura matte" data-sku="RNG-STEEL">Ring Steel</option></select></div><div class="control-group"><label>Colore</label><select class="variant-color"><option value="Brass">Brass</option><option value="Steel">Steel</option></select></div><div class="control-group"><label>Quantità</label><input type="number" min="0" value="0" class="qty" /></div><div class="control-group"><label>Totale</label><div class="line-total">€0,00</div></div></div></div>
+
+              <div class="line"><div class="line-head"><div><h4>Collector Tags</h4><small>Tag da collezione</small><span class="sku-code">SKU dinamico</span></div></div><div class="line-controls"><div class="control-group"><label>Variante</label><select class="variant-select"><option value="10" data-label="Collector Tag Engraved — Edizione limitata, numerata" data-sku="TAG-ENG">Collector Tag Engraved</option><option value="10" data-label="Collector Tag Limited — Serie speciale, incisione profonda" data-sku="TAG-LTD">Collector Tag Limited</option></select></div><div class="control-group"><label>Colore</label><select class="variant-color"><option value="Copper">Copper</option><option value="Steel">Steel</option><option value="Black">Black</option></select></div><div class="control-group"><label>Quantità</label><input type="number" min="0" value="0" class="qty" /></div><div class="control-group"><label>Totale</label><div class="line-total">€0,00</div></div></div></div>
+
+              <div class="line"><div class="line-head"><div><h4>Accessory Sets</h4><small>Set pronti per regalo o collezione</small><span class="sku-code">SKU dinamico</span></div></div><div class="line-controls"><div class="control-group"><label>Variante</label><select class="variant-select"><option value="38" data-label="Set Essentials — Box con selezione accessori base" data-sku="SET-ESS">Set Essentials</option><option value="48" data-label="Set Premium — Packaging rigido, accessori premium" data-sku="SET-PRM">Set Premium</option></select></div><div class="control-group"><label>Colore</label><select class="variant-color"><option value="Sand">Sand</option><option value="Copper">Copper</option><option value="Deep Navy">Deep Navy</option></select></div><div class="control-group"><label>Quantità</label><input type="number" min="0" value="0" class="qty" /></div><div class="control-group"><label>Totale</label><div class="line-total">€0,00</div></div></div></div>
+
+              <div class="line"><div class="line-head"><div><h4>Sonderartikel</h4><small>Edition und Farbe wählen</small><span class="sku-code">SKU dynamisch</span></div></div><div class="line-controls"><div class="control-group"><label>Variante</label><select class="variant-select"><option value="70" data-label="Limited Art Print" data-sku="SPC-LAP">Limited Art Print · €70</option><option value="90" data-label="Signed Print" data-sku="SPC-SIG">Signed Print · €90</option><option value="140" data-label="Framed Collector Print" data-sku="SPC-FCP">Framed Collector Print · €140</option><option value="38" data-label="Collector Box" data-sku="SPC-CBX">Collector Box · €38</option></select></div><div class="control-group"><label>Farbe</label><select class="variant-color"><option value="Warm Ivory">Warm Ivory</option><option value="Copper">Copper</option><option value="Deep Navy">Deep Navy</option><option value="Charcoal">Charcoal</option></select></div><div class="control-group"><label>Menge</label><input type="number" min="0" value="0" class="qty" /></div><div class="control-group"><label>Summe</label><div class="line-total">€0,00</div></div></div></div>
+            </div>
+
+            <div class="totals">
+              <div class="total-row"><span>Gesamtmenge</span><strong id="menge">0</strong></div>
+              <div class="total-row"><span>Zwischensumme</span><strong id="subtotal">€0,00</strong></div>
+              <div class="total-row"><span>Versand pauschal</span><strong id="shipping">€0,00</strong></div>
+              <div class="total-row final"><span>Gesamtsumme</span><strong id="total">€0,00</strong></div>
+            </div>
+
+            <div class="actions">
+              <button class="btn" type="button" id="addToCart">Add to cart</button>
+              <button class="btn" type="button" id="buyNow">Buy now</button>
+              <button class="btn-secondary" type="button" id="goCheckout">Checkout</button>
+              <button class="btn-secondary" type="button" id="copySummary">Bestellzusammenfassung kopieren</button>
+              <button class="btn-secondary" type="button" id="resetAll">Zurücksetzen</button>
+            </div>
+
+            <div class="shopify-status" id="shopifyStatus"><strong>Shopify checkout template</strong>Diese HTML-Seite ist jetzt für Shopify Cart / Checkout vorbereitet. Damit die Buttons live funktionieren, müssen die SKU-Einträge im Script unten mit den echten Shopify Variant IDs verbunden werden.</div>
+
+            <div class="notice">La pagina ordini include ora anche le 10 Art Cards nominate singolarmente, oltre ai set, con colore, SKU, quantità e totale nel riepilogo ordine. T-shirt, poster e accessori restano attivi come prima. La versione HTML ora include anche CTA ecommerce per Shopify checkout.</div>
+            <textarea id="exportSummary" class="export-box"></textarea>
+          </section>
+        </aside>
+      </section>
+
+      <footer class="footer">
+        <div>DSC Atelier — Bestellseite</div>
+        <div>Alle Preise als Richtwerte in Euro (€)</div>
+      </footer>
+    </section>
+  </main>
+
+  <script>
+    const SHOPIFY_STORE_URL = 'https://YOUR-SHOPIFY-STORE.myshopify.com';
+    // Shopify setup:
+    // 1) Sostituisci SHOPIFY_STORE_URL con il dominio reale del negozio
+    // 2) Inserisci in SKU_TO_VARIANT_ID il variant ID Shopify corretto per ogni SKU
+    // 3) Se una variante Shopify è distinta per taglia/colore/formato, assegna SKU diverse anche in Shopify
+    const SKU_TO_VARIANT_ID = {
+      'PST-NS': '', 'PST-SF': '', 'PST-CL': '', 'PST-QS': '', 'PST-RH': '', 'PST-FM': '', 'PST-DI': '', 'PST-SC': '', 'PST-SR': '', 'PST-GH': '', 'PST-HW': '', 'PST-CP': '', 'PST-SW': '', 'PST-FE': '', 'PST-LT': '', 'PST-NSh': '', 'PST-CM': '', 'PST-DR': '', 'PST-SR2': '', 'PST-LL': '', 'PST-ML': '', 'PST-QA': '', 'PST-SFo': '', 'PST-UL': '', 'PST-AR': '', 'PST-C1': '', 'PST-C2': '', 'PST-HS': '', 'PST-EM': '', 'PST-SFl': '',
+      'CRD-LS': '', 'CRD-ST': '', 'CRD-QM': '', 'CRD-CN': '', 'CRD-TC': '', 'CRD-GF': '', 'CRD-SW': '', 'CRD-AS': '', 'CRD-RD': '', 'CRD-NF': '', 'CRD-SET6': '', 'CRD-SET8': '', 'CRD-SET12': '',
+      'NTB-STD': '', 'NTB-PRM': '', 'WBK-STD': '', 'ARC-SET': '', 'BKM-SET': '',
+      'TS-BSC-CT': '', 'TS-BSC-HM': '', 'TS-BSC-RL': '', 'TS-BSC-TW': '',
+      'TS-GR-TP': '', 'TS-GR-GL': '', 'TS-GR-NO': '', 'TS-GR-TE': '', 'TS-GR-UT': '', 'TS-GR-TH': '',
+      'TS-LM-NS': '', 'TS-LM-AR': '', 'TS-LM-VA': '', 'TS-LM-EL': '',
+      'BAG-TT-STD': '', 'BAG-TT-PRM': '',
+      'KR-BRASS': '', 'KR-ENAMEL': '', 'KR-STEEL': '',
+      'BD-ENAMEL': '', 'BD-BRASS': '', 'BD-STEEL': '',
+      'CAP-TWILL': '', 'CAP-EMB': '',
+      'SCF-WOVEN': '', 'SCF-SOFT': '',
+      'PCH-CANVAS': '', 'PCH-DUR': '',
+      'NCK-BRASS': '', 'NCK-STEEL': '', 'NCK-ENAMEL': '',
+      'RNG-BRASS': '', 'RNG-STEEL': '',
+      'TAG-ENG': '', 'TAG-LTD': '',
+      'SET-ESS': '', 'SET-PRM': '',
+      'SPC-LAP': '', 'SPC-SIG': '', 'SPC-FCP': '', 'SPC-CBX': ''
+    };
+
+    function euro(value) {
+      return new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' }).format(value);
+    }
+
+    function getVariantData(line) {
+      const select = line.querySelector('.variant-select');
+      const option = select.options[select.selectedIndex];
+      const formatSelect = line.querySelector('.variant-format');
+      const colorSelect = line.querySelector('.variant-color');
+      const sizeSelect = line.querySelector('.variant-size');
+      const parts = [option.dataset.label || option.textContent.trim()];
+      let price = parseFloat(option.value || '0');
+      if (formatSelect) {
+        const formatOption = formatSelect.options[formatSelect.selectedIndex];
+        parts.push(formatOption.textContent.replace(/ · €.+$/, ''));
+        price = parseFloat(formatOption.value || '0');
+      }
+      if (colorSelect) parts.push(colorSelect.value);
+      if (sizeSelect) parts.push(sizeSelect.value);
+      return {
+        price,
+        sku: option.dataset.sku || '',
+        label: parts.join(' · ')
+      };
+    }
+
+    function setShopifyStatus(title, message) {
+      const status = document.getElementById('shopifyStatus');
+      if (!status) return;
+      status.innerHTML = `<strong>${title}</strong>${message}`;
+    }
+
+    function collectShopifyLines() {
+      const items = [];
+      const missing = [];
+
+      document.querySelectorAll('.line').forEach((line) => {
+        const qtyInput = line.querySelector('.qty');
+        const qty = Math.max(0, parseInt(qtyInput.value || '0', 10));
+        if (qty <= 0) return;
+        const variant = getVariantData(line);
+        const variantId = SKU_TO_VARIANT_ID[variant.sku];
+        if (!variantId) {
+          missing.push(variant.sku || variant.label);
+          return;
+        }
+        items.push({ variantId, quantity: qty, sku: variant.sku, label: variant.label });
+      });
+
+      return { items, missing };
+    }
+
+    function buildShopifyCartUrl(items, mode = 'cart') {
+      const base = SHOPIFY_STORE_URL.replace(/\/$/, '');
+      const path = items.map((item) => `${item.variantId}:${item.quantity}`).join(',');
+      return `${base}/cart/${path}${mode === 'checkout' ? '?checkout%5Bshipping_address%5D%5Bcountry%5D=Germany' : ''}`;
+    }
+
+    function getConnectedSkuCount() {
+      return Object.values(SKU_TO_VARIANT_ID).filter(Boolean).length;
+    }
+
+    function openShopifyCart(mode = 'cart') {
+      updateOrder();
+      setShopifyStatus('Shopify checkout template', `Diese HTML-Seite ist jetzt für Shopify Cart / Checkout vorbereitet. Verbundene Shopify-Varianten: ${getConnectedSkuCount()}. Trage im Script deine echte Shopify Store URL und die passenden Variant IDs pro SKU ein, damit Add to cart, Buy now und Checkout live funktionieren.`);
+      setShopifyStatus('Shopify checkout template', `Diese HTML-Seite ist jetzt für Shopify Cart / Checkout vorbereitet. Verbundene Shopify-Varianten: ${getConnectedSkuCount()}. Trage im Script deine echte Shopify Store URL und die passenden Variant IDs pro SKU ein, damit Add to cart, Buy now und Checkout live funktionieren.`);
+      const { items, missing } = collectShopifyLines();
+      if (!items.length && !missing.length) {
+        setShopifyStatus('Keine Artikel gewählt', 'Bitte zuerst mindestens ein Produkt mit Menge größer als 0 auswählen.');
+        return;
+      }
+      if (missing.length) {
+        setShopifyStatus('Variant IDs fehlen', `Diese SKUs sind noch nicht mit echten Shopify Variant IDs verbunden: ${missing.join(', ')}.`);
+        return;
+      }
+      if (!SHOPIFY_STORE_URL || SHOPIFY_STORE_URL.includes('YOUR-SHOPIFY-STORE')) {
+        setShopifyStatus('Shopify Store URL fehlt', 'Bitte im Script zuerst die echte Shopify Store URL eintragen.');
+        return;
+      }
+      const url = buildShopifyCartUrl(items, mode === 'buy' || mode === 'checkout' ? 'checkout' : 'cart');
+      setShopifyStatus('Weiterleitung aktiv', mode === 'cart' ? 'Der Warenkorb wird in Shopify geöffnet.' : 'Der Shopify Checkout wird geöffnet.');
+      window.location.href = url;
+    }
+
+    function updateSkuBadges() {
+      document.querySelectorAll('.line').forEach((line) => {
+        const variant = getVariantData(line);
+        const badge = line.querySelector('.sku-code');
+        if (badge) badge.textContent = variant.sku ? `SKU ${variant.sku}` : 'SKU —';
+      });
+    }
+
+    function updateOrder() {
+      const linesDom = document.querySelectorAll('.line');
+      let quantity = 0;
+      let subtotal = 0;
+      const lines = [];
+
+      linesDom.forEach((line) => {
+        const qtyInput = line.querySelector('.qty');
+        const qty = Math.max(0, parseInt(qtyInput.value || '0', 10));
+        const variant = getVariantData(line);
+        const lineTotal = qty * variant.price;
+        quantity += qty;
+        subtotal += lineTotal;
+        line.querySelector('.line-total').textContent = euro(lineTotal);
+        if (qty > 0) {
+          const skuText = variant.sku ? ` [${variant.sku}]` : '';
+          lines.push(`- ${variant.label}${skuText}: ${qty} × ${euro(variant.price)} = ${euro(lineTotal)}`);
+        }
+      });
+
+      updateSkuBadges();
+
+      const shipping = quantity === 0 ? 0 : (subtotal >= 180 ? 0 : 12);
+      const total = subtotal + shipping;
+
+      document.getElementById('menge').textContent = quantity;
+      document.getElementById('subtotal').textContent = euro(subtotal);
+      document.getElementById('shipping').textContent = shipping === 0 ? '€0,00' : euro(shipping);
+      document.getElementById('total').textContent = euro(total);
+
+      const kunde = document.getElementById('kunde').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const telefon = document.getElementById('telefon').value.trim();
+      const notiz = document.getElementById('notiz').value.trim();
+
+      document.getElementById('exportSummary').value = [
+        'DSC Atelier — Bestellzusammenfassung',
+        kunde ? `Kunde / Firma: ${kunde}` : '',
+        email ? `E-Mail: ${email}` : '',
+        telefon ? `Telefon: ${telefon}` : '',
+        '',
+        ...lines,
+        '',
+        `Gesamtmenge: ${quantity}`,
+        `Zwischensumme: ${euro(subtotal)}`,
+        `Versand: ${shipping === 0 ? '€0,00' : euro(shipping)}`,
+        `Gesamtsumme: ${euro(total)}`,
+        '',
+        notiz ? `Bestellnotiz: ${notiz}` : ''
+      ].filter(Boolean).join('\n');
+    }
+
+    function bindPage() {
+      document.querySelectorAll('.qty, .variant-select, .variant-format, .variant-color, .variant-size').forEach((field) => {
+        field.addEventListener('input', updateOrder);
+        field.addEventListener('change', updateOrder);
+      });
+
+      ['kunde', 'email', 'telefon', 'notiz'].forEach((id) => {
+        const field = document.getElementById(id);
+        if (field) field.addEventListener('input', updateOrder);
+      });
+
+      const resetBtn = document.getElementById('resetAll');
+      if (resetBtn) {
+        resetBtn.addEventListener('click', () => {
+          document.querySelectorAll('.qty').forEach((input) => input.value = 0);
+          document.querySelectorAll('.variant-select').forEach((select) => select.selectedIndex = 0);
+          document.getElementById('kunde').value = '';
+          document.getElementById('email').value = '';
+          document.getElementById('telefon').value = '';
+          document.getElementById('notiz').value = '';
+          updateOrder();
+        });
+      }
+
+      const addToCartBtn = document.getElementById('addToCart');
+      if (addToCartBtn) {
+        addToCartBtn.addEventListener('click', () => openShopifyCart('cart'));
+      }
+
+      const buyNowBtn = document.getElementById('buyNow');
+      if (buyNowBtn) {
+        buyNowBtn.addEventListener('click', () => openShopifyCart('buy'));
+      }
+
+      const checkoutBtn = document.getElementById('goCheckout');
+      if (checkoutBtn) {
+        checkoutBtn.addEventListener('click', () => openShopifyCart('checkout'));
+      }
+
+      const copyBtn = document.getElementById('copySummary');
+      if (copyBtn) {
+        copyBtn.addEventListener('click', async () => {
+          updateOrder();
+          const box = document.getElementById('exportSummary');
+          try {
+            await navigator.clipboard.writeText(box.value);
+            copyBtn.textContent = 'Zusammenfassung kopiert';
+            setTimeout(() => { copyBtn.textContent = 'Bestellzusammenfassung kopieren'; }, 1800);
+          } catch (e) {
+            box.style.position = 'static';
+            box.style.opacity = '1';
+            box.select();
+            copyBtn.textContent = 'Text unten auswählen';
+          }
+        });
+      }
+
+      updateOrder();
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', bindPage);
+    } else {
+      bindPage();
+    }
+  </script>
+</body>
+</html>
